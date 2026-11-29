@@ -269,12 +269,16 @@ class Collidable {
                 ctx.fill();
                 ctx.restore();
 
+                console.log("Right collision");
                 obj1.posX = pointE[0] - obj1.length - obj1_strokeSize;
                 obj1.dX = 0;
-            } else if ((pointA[0]< pointF[0] && pointA[0] > pointE[0] && pointB[0] > pointF[0])
+            }
+            
+            if ((pointA[0]< pointF[0] && pointA[0] > pointE[0] && pointB[0] > pointF[0])
             && !(pointD[1] < pointF[1]) && !(pointB[1] > pointG[1])){
                 obj1.isColliding[0] = true;
                 // OBJ1 WITH LEFT COLLISION
+                console.log("left collision");
                 ctx.save();
                 ctx.beginPath();
                 ctx.fillStyle = "rgba(0, 255, 0, 0.44)";
@@ -287,8 +291,9 @@ class Collidable {
             }
             
             if ((pointA[1] < pointG[1] && pointA[1] > pointE[1] && pointG[1] < pointC[1])
-            && (pointB[0] > pointG[0] && pointA[0] < pointF[0])){
+            && (pointB[0] > pointF[0] && pointA[0] < pointF[0])){
                 // OBJ1 ON BOTTOM
+                console.log("bot collision");
                 obj1.isColliding[1] = true;
                 ctx.save();
                 ctx.beginPath();
@@ -298,9 +303,12 @@ class Collidable {
                 ctx.restore();
                 obj1.posY = pointG[1] + obj1_strokeSize;
                 obj1.dY = 0;
-            } else if ((pointC[1] > pointF[1] && pointC[1] < pointG[1])
+            }
+            
+            if ((pointC[1] > pointF[1] && pointC[1] < pointG[1])
             && (pointB[0] > pointG[0] && pointA[0] < pointF[0])){
                 // OBJ1 ON TOP
+                console.log("top collision");
                 obj1.isColliding[1] = true;
                 ctx.save();
                 ctx.beginPath();
