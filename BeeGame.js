@@ -228,10 +228,10 @@ class UI_Inventory{
         inventoryCTX.fillStyle = "black";
         inventoryCTX.font = "bold 20px serif";
         // inventoryCTX.fillText("INVENTORY",-77,12);
-        inventoryCTX.fillText("Inventory",20,45);
+        inventoryCTX.fillText("Inventory",20,43);
 
         for (let i = 0; i < player.inventory.length; i++){
-            Bee.staticDraw(inventoryCTX,140+(i*60),25);
+            Bee.staticDraw(inventoryCTX,130+(i*60),25);
         }
         // inventoryCTX.restore();
     }
@@ -666,10 +666,17 @@ class Bee extends Collidable {
 
         this.dX = this.speed;
         this.dY = this.speed;
+        
+        this.wingRight = false;
+        
     }
 
     draw(){
         ctx.save();
+
+        if (frame % 20 == 0){
+            this.wingRight = !this.wingRight;
+        }
 
         // origin is centre of bee
         ctx.translate(this.posX + this.length / 2,this.posY + this.height / 2);
@@ -679,12 +686,12 @@ class Bee extends Collidable {
 
         // left wing
         ctx.beginPath();
-        ctx.ellipse(-5,-12,8,12,-0.4,0,2*Math.PI);
+        ctx.ellipse(-5,-12,8,12,this.wingRight ? -0.4 : 0.4,0,2*Math.PI);
         ctx.fill();
 
         // right wing
         ctx.beginPath();
-        ctx.ellipse(8,-12,8,12,0.4,0,2*Math.PI);
+        ctx.ellipse(8,-12,8,12,this.wingRight ? 0.4 : -0.4,0,2*Math.PI);
         ctx.fill();
 
         // mask
@@ -716,7 +723,21 @@ class Bee extends Collidable {
         ctx.restore();
     }
 
+    static getLength(){
+        return 40;
+    }
+
+    static getWidth(){
+        return 28;
+    }
+
     static staticDraw(methodCTX,posX,posY){
+        let wingRight = true;
+        
+        if (frame % 10 == 0){
+            wingRight = !wingRight;
+        }
+        
         methodCTX.save();
 
         // origin is centre of bee
@@ -727,12 +748,12 @@ class Bee extends Collidable {
 
         // left wing
         methodCTX.beginPath();
-        methodCTX.ellipse(-5,-12,8,12,-0.4,0,2*Math.PI);
+        methodCTX.ellipse(-5,-12,8,12,this.wingRight ? 0.4 : -0.4,0,2*Math.PI);
         methodCTX.fill();
 
         // right wing
         methodCTX.beginPath();
-        methodCTX.ellipse(8,-12,8,12,0.4,0,2*Math.PI);
+        methodCTX.ellipse(8,-12,8,12,this.wingRight ? -0.4 : 0.4,0,2*Math.PI);
         methodCTX.fill();
 
         // mask
@@ -903,18 +924,72 @@ class Player extends Collidable{
 
         this.hasCollison = true;
         this.inventory = [];
+
+        this.wingRight = false;
+
     }
 
 
     draw = function(){
+
+        if (frame % 10 == 0){
+            this.wingRight = !this.wingRight;
+        }
+
         ctx.save();
+
+        // origin is centre of bee
+        ctx.translate(this.posX + this.length / 2,this.posY + this.height / 2);
+
+        // Wings
+        ctx.fillStyle = "rgba(255,255,255,0.7)";
+
+        // left wing
         ctx.beginPath();
-        ctx.rect(this.posX,this.posY,this.length,this.height);
-        ctx.fillStyle = this.innerColour;
-        ctx.lineWidth = this.strokeSize;
-        ctx.stroke();
+        ctx.ellipse(-5,-12,8,12,this.wingRight ? -0.4 : 0.4,0,2*Math.PI);
         ctx.fill();
+
+        // right wing
+        ctx.beginPath();
+        ctx.ellipse(8,-12,8,12,this.wingRight ? 0.4 : -0.4,0,2*Math.PI);
+        ctx.fill();
+
+        // mask
+        ctx.save();
+
+        ctx.beginPath();
+        ctx.ellipse(0,0,20,14,0,0,2*Math.PI);
+        ctx.clip();
+
+        // body
+        ctx.fillStyle = "orange";
+        ctx.fillRect(-20,-14,40,28);
+
+        // stripes
+        ctx.fillStyle = "black";
+
+        for (let i = -12; i < 20; i += 14){
+            ctx.fillRect(i,-14,7,28);
+        }
+
         ctx.restore();
+
+        // head
+        ctx.beginPath();
+        ctx.arc(20,0,8,0,2*Math.PI);
+        ctx.fillStyle = "black";
+        ctx.fill();
+
+        ctx.restore();
+    
+        // ctx.save();
+        // ctx.beginPath();
+        // ctx.rect(this.posX,this.posY,this.length,this.height);
+        // ctx.fillStyle = this.innerColour;
+        // ctx.lineWidth = this.strokeSize;
+        // ctx.stroke();
+        // ctx.fill();
+        // ctx.restore();
     }
 
     move = function(){
