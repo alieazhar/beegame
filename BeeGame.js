@@ -65,7 +65,7 @@ function gameSetup(keyEvent){
     
     ctx.font = "bold 16px serif"
     titleCTX.font = "40px serif";
-    inventoryCTX = "16px serif"
+    inventoryCTX.font = "16px serif"
 
     // the bar will be 1/8 of the playable area
     barStart = canvas.width - (canvas.width/8);
@@ -95,7 +95,6 @@ function gameSetup(keyEvent){
 
     let bee3 = new Bee(300,300);
     scene.push(bee3);
-
 
     player = new Player(0,0);
     scene.push(player);
@@ -207,7 +206,7 @@ class UI_RightBar{
         ctx.fillText("Saved Bees",20,25);
 
         for (let i = 0; i < player.inventory.length; i++){
-            Bee.staticDraw(40,(47*i)+55);
+            Bee.staticDraw(ctx,40,(47*i)+55);
         }
 
         ctx.restore();
@@ -215,38 +214,79 @@ class UI_RightBar{
 }
 
 class UI_Inventory{
-    constructor(){
-        
-    }
-
     draw(){
+        //background
+        inventoryCTX.beginPath();
+        inventoryCTX.rect(0,0,inventoryCanvas.width,inventoryCanvas.height);
+        inventoryCTX.fillStyle = "tan";
+        inventoryCTX.fill();
 
+        // text
+        // inventoryCTX.save();
+        inventoryCTX.beginPath();
+        // inventoryCTX.rotate(270*(Math.PI/180));
+        inventoryCTX.fillStyle = "black";
+        inventoryCTX.font = "bold 20px serif";
+        // inventoryCTX.fillText("INVENTORY",-77,12);
+        inventoryCTX.fillText("Inventory",20,45);
+
+        for (let i = 0; i < player.inventory.length; i++){
+            Bee.staticDraw(inventoryCTX,140+(i*60),25);
+        }
+        // inventoryCTX.restore();
     }
 }
 
 class UI_Title{
     draw(){
+        // sky
         titleCTX.beginPath();
         titleCTX.rect(0,0,titleCanvas.width,titleCanvas.height);
         titleCTX.fillStyle = "lightblue";
         titleCTX.fill();
 
+        // grass
         titleCTX.beginPath();
         titleCTX.rect(0,2*(titleCanvas.height/3),titleCanvas.width,titleCanvas.height/3);
         titleCTX.fillStyle = "#A1DF50";
         titleCTX.fill();
 
+        // grass top
         titleCTX.beginPath();
         titleCTX.rect(0,2*(titleCanvas.height/3)+5,titleCanvas.width,5);
         titleCTX.fillStyle = "#74a03a";
         titleCTX.fill();
 
-        titleCTX.draw();
+        // flower
+        titleCTX.fillStyle = "red";
+        titleCTX.save();
+        let flowerCentreX = 50;
+        let flowerCentreY = 40;
 
+        for (let i = 0; i < 5; i++){
+            let angle = i * (2 * Math.PI / 5);
+
+            let petalX = flowerCentreX + Math.cos(angle) * 20;
+            let petalY = flowerCentreY + Math.sin(angle) * 20;
+
+            titleCTX.beginPath();
+            titleCTX.arc(petalX, petalY, 20 * 0.75, 0, 2 * Math.PI);
+            titleCTX.fill();
+        }
+
+        titleCTX.restore();
+
+        // centre
+        titleCTX.beginPath();
+        titleCTX.arc(flowerCentreX, flowerCentreY, 20 * 0.6, 0, 2 * Math.PI);
+        titleCTX.fillStyle = "gold";
+        titleCTX.fill();
+
+        // title text
         titleCTX.beginPath();
         titleCTX.fillStyle = "#000000";
         titleCTX.font = "bold 40px serif";
-        titleCTX.fillText("Bee Rescue",100,2*titleCanvas.height/3 - 5);
+        titleCTX.fillText("Bee Rescue",100,2*titleCanvas.height/3 - 2);
     }
 }
 
@@ -676,52 +716,52 @@ class Bee extends Collidable {
         ctx.restore();
     }
 
-    static staticDraw(posX,posY){
-        ctx.save();
+    static staticDraw(methodCTX,posX,posY){
+        methodCTX.save();
 
         // origin is centre of bee
-        ctx.translate(posX + 40 / 2,posY + 28 / 2);
+        methodCTX.translate(posX + 40 / 2,posY + 28 / 2);
 
         // wings
-        ctx.fillStyle = "rgba(255,255,255,0.7)";
+        methodCTX.fillStyle = "rgba(255,255,255,0.7)";
 
         // left wing
-        ctx.beginPath();
-        ctx.ellipse(-5,-12,8,12,-0.4,0,2*Math.PI);
-        ctx.fill();
+        methodCTX.beginPath();
+        methodCTX.ellipse(-5,-12,8,12,-0.4,0,2*Math.PI);
+        methodCTX.fill();
 
         // right wing
-        ctx.beginPath();
-        ctx.ellipse(8,-12,8,12,0.4,0,2*Math.PI);
-        ctx.fill();
+        methodCTX.beginPath();
+        methodCTX.ellipse(8,-12,8,12,0.4,0,2*Math.PI);
+        methodCTX.fill();
 
         // mask
-        ctx.save();
+        methodCTX.save();
 
-        ctx.beginPath();
-        ctx.ellipse(0,0,20,14,0,0,2*Math.PI);
-        ctx.clip();
+        methodCTX.beginPath();
+        methodCTX.ellipse(0,0,20,14,0,0,2*Math.PI);
+        methodCTX.clip();
 
         // body
-        ctx.fillStyle = "gold";
-        ctx.fillRect(-20,-14,40,28);
+        methodCTX.fillStyle = "gold";
+        methodCTX.fillRect(-20,-14,40,28);
 
         // stripes
-        ctx.fillStyle = "black";
+        methodCTX.fillStyle = "black";
 
         for (let i = -12; i < 20; i += 14){
-            ctx.fillRect(i,-14,7,28);
+            methodCTX.fillRect(i,-14,7,28);
         }
 
-        ctx.restore();
+        methodCTX.restore();
 
         // head
-        ctx.beginPath();
-        ctx.arc(-20,0,8,0,2*Math.PI);
-        ctx.fillStyle = "black";
-        ctx.fill();
+        methodCTX.beginPath();
+        methodCTX.arc(-20,0,8,0,2*Math.PI);
+        methodCTX.fillStyle = "black";
+        methodCTX.fill();
 
-        ctx.restore();
+        methodCTX.restore();
     }
 
 
