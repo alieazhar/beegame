@@ -102,19 +102,19 @@ function gameSetup(keyEvent){
     // obst1 = new ObstacleRect(300,300,350,170,"lightgreen","green",4);
 
     // let obst2 = new ObstacleRect(100,100,400,50,"pink","red",4);
-    // obst2.hasCollison = false;
+    // obst2.isSolid = false;
     // scene.push(obst2);
 
     // let obst3 = new ObstacleRect(100,100,670,300,"lightblue","red",4);
-    // obst3.hasCollison = false;
+    // obst3.isSolid = false;
     // scene.push(obst3);
 
     // let obst4 = new ObstacleRect(100,100,400,485,"yellow","red",4);
-    // obst4.hasCollison = false;
+    // obst4.isSolid = false;
     // scene.push(obst4);
 
     // let obst5 = new ObstacleRect(40,40,150,250,"magenta","red",4);
-    // obst5.hasCollison = false;
+    // obst5.isSolid = false;
     // scene.push(obst5);
 
     // scene.push(player);sa
@@ -205,7 +205,7 @@ class UI_RightBar{
     
         ctx.fillText("Saved Bees",20,25);
 
-        for (let i = 0; i < player.inventory.length; i++){
+        for (let i = 0; i < player.savedBees.length; i++){
             Bee.staticDraw(ctx,40,(47*i)+55);
         }
 
@@ -304,11 +304,11 @@ function Scenery_Background(){
 
 
 class Decoration{
-    constructor(x,y,hasCollision){
+    constructor(x,y,isSolid){
         this.name = "Generic Decoration";
         this.x = x;
         this.y = y;
-        this.hasCollision = hasCollision;
+        this.isSolid = isSolid;
         scene.push(this);
     }
 
@@ -403,7 +403,8 @@ class Collidable {
         this.dY = 0;
         this.dirX = 1;
         this.dirY = 1;
-        this.hasCollison = false;
+        this.isSolid = false;
+        this.hasCollision = true;
         this.isColliding = [false,false];
         this.bounces = false;
         // colliding horizontally or vertically
@@ -411,8 +412,10 @@ class Collidable {
     }
 
     static enforceCollision(obj1, obj2){
-        // left
+        
+        // PREVENT OBJECTS FROM GOING OUTSIDE OF PLAYABLE
         for (let i = 0; i <= 1; i++){
+            // just make sure both objects cannot pass through
             let currObj;
             if (i == 0){
                 currObj = obj1;
@@ -439,7 +442,7 @@ class Collidable {
             }
         }
 
-        if (obj1.hasCollison && obj2.hasCollison){
+        if (obj1.hasCollision && obj2.hasCollision){
 
             if (obj1.caught || obj2.caught){
                 return;
@@ -551,6 +554,20 @@ class Collidable {
                     return;
                 }
 
+                if (obj1.name == "Player" && obj2.name == "Home" || obj1.name == "Home" && obj2.name == "Player"){
+                    console.log("here!");
+                    for (let i = player.inventory.length - 1; i >= 0; i--){
+                        if (player.inventory[i].name == "Bee" && player.inventory[i].caught == true){
+                            player.savedBees.push(player.inventory[i]);
+                            player.inventory.splice(i,1);
+                        }
+                    }
+                }
+                
+                if (!obj1.isSolid || !obj2.isSolid){
+                    return;
+                }
+
                 let rightOverlap = pointB[0] - pointE[0];
                 let leftOverlap = pointF[0] - pointA[0];
                 let bottomOverlap = pointC[1] - pointE[1];
@@ -625,7 +642,7 @@ class ObstacleRect extends Collidable {
         this.innerColour = innerColour;
         this.outline = outlineColour;
         this.strokeSize = strokeSize;
-        this.hasCollison = true;
+        this.isSolid = true;
         
     }
 
@@ -659,7 +676,7 @@ class Bee extends Collidable {
         super(40, 28, posX, posY);
 
         this.name = "Bee";
-        this.hasCollison = true;
+        this.isSolid = true;
         this.speed = 0.5;
         this.bounces = true;
         this.caught = false;
@@ -830,6 +847,7 @@ class Bee extends Collidable {
 class Landmark_Home extends Collidable{
     constructor(){
         super(70,80,20,20);
+        this.name = "Home";
     }
     draw(){
         ctx.save();
@@ -912,6 +930,8 @@ class Player extends Collidable{
         super(length,height,posX, posY);
         this.name = "Player";
 
+        this.savedBees = [];
+
         this.maxSpeed = 6 * gameSpeed;
         this.speedMultiplier = 7 * gameSpeed;
         this.friction = 0.94;
@@ -922,7 +942,7 @@ class Player extends Collidable{
         this.innerColour = "lightblue";
         this.strokeSize = 3;
 
-        this.hasCollison = true;
+        this.isSolid = true;
         this.inventory = [];
 
         this.wingRight = false;
